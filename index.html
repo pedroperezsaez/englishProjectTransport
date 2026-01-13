@@ -1,11 +1,414 @@
 <!DOCTYPE html>
-<html lang="en">
+
+<html class="light" lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+<!-- <iframe src="https://www.google.com/maps/d/embed?mid=10FkNKeZCtciNRjgixKt0DtFZq-7Jhro&ehbc=2E312F" width="640" height="480"></iframe> -->    
+
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Corporate Route Tracker Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap"
+    rel="stylesheet" />
+  <!-- Material Symbols -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <!-- Theme Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0f7b6a",
+            "primary-dark": "#0b5c4f",
+            "background-light": "#f8fbfb",
+            "background-dark": "#17191c",
+            "neutral-surface": "#ffffff",
+            "neutral-border": "#e8f3f1",
+            "text-main": "#0e1b19",
+            "text-secondary": "#5f7470",
+          },
+          fontFamily: {
+            "display": ["Manrope", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24
+    }
+
+    .material-symbols-outlined.filled {
+      font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24
+    }
+
+    /* Custom Scrollbar for the sidebar */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #e2e8f0;
+      border-radius: 20px
+    }
+
+    .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1
+    }
+
+    /* Map placeholder styling */
+    .map-container {
+      position: relative;
+      background-color: #e5e7eb;
+      background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDjKYN91D6EY3GVZtg8BkqNXm4OtmBA-iW8GPx1WGbTBnruZaQPWEeoSsnsiH8S4fNAVPfGDs0QXydyvcwzQUBWzAC8znBlyoGUuFyM0JfQxepKbR-QCG_OvL32Uto2aMmgcv6gy2k_WFHjYijuQfLoLaUNGcn9f_ckz5Irh4myxGz7S0B6kANQr0-nKFbZLlUxJ5lYDTsX7S3c66k4jAAOl-vYSl7iYeVV5klEHpndvXLV9kD3ciK3uVedRLkFIqo1Cmir1RMeqr0d)
+    }
+  </style>
 </head>
-<body>
-  <iframe src="https://www.google.com/maps/d/embed?mid=10FkNKeZCtciNRjgixKt0DtFZq-7Jhro&ehbc=2E312F" width="640" height="480"></iframe>  
+
+<body class="bg-background-light text-text-main font-display h-screen flex flex-col overflow-hidden">
+  <!-- Global Header -->
+  <header
+    class="flex items-center justify-between whitespace-nowrap border-b border-solid border-neutral-border bg-white px-6 py-3 z-20 shadow-sm flex-shrink-0">
+    <div class="flex items-center gap-8">
+      <div class="flex items-center gap-3 text-primary">
+        <div class="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+          <span class="material-symbols-outlined text-primary text-2xl">local_shipping</span>
+        </div>
+        <h2 class="text-text-main text-xl font-extrabold leading-tight tracking-tight">LogiRoute</h2>
+      </div>
+      <!-- Omni-Search -->
+      <label class="hidden md:flex flex-col min-w-64 !h-10 max-w-96 group">
+        <div
+          class="flex w-full flex-1 items-stretch rounded-lg h-full border border-neutral-border bg-background-light focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
+          <div
+            class="text-text-secondary flex border-none bg-transparent items-center justify-center pl-3 rounded-l-lg">
+            <span class="material-symbols-outlined text-xl">search</span>
+          </div>
+          <input
+            class="flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-text-main focus:outline-0 border-none bg-transparent h-full placeholder:text-text-secondary/70 px-3 pl-2 text-sm font-medium leading-normal"
+            placeholder="Search shipment ID, driver, or location..." value="" />
+        </div>
+      </label>
+    </div>
+    <div class="flex items-center justify-end gap-4">
+      <button
+        class="flex items-center justify-center size-10 rounded-full hover:bg-neutral-border text-text-secondary transition-colors relative">
+        <span class="material-symbols-outlined">notifications</span>
+        <span class="absolute top-2 right-2 size-2 bg-red-500 rounded-full border border-white"></span>
+      </button>
+      <div class="h-8 w-[1px] bg-neutral-border mx-1"></div>
+      <div
+        class="flex items-center gap-3 cursor-pointer hover:bg-neutral-50 p-1.5 pr-3 rounded-full border border-transparent hover:border-neutral-border transition-all">
+        <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8 ring-2 ring-white shadow-sm"
+          data-alt="Profile picture of a logistics manager"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDg_bCvVTsNIRY1qslAPnGRRNFfIAlRDIS6AaVTLKcdnd2KDlWevwhz_0EPHbcCcc1kWke4pT_WGpRO_w8uDRTvN-spTZIWoz4EmUSA-ovS-vQ8bv4T0D_omTmcCP6_1fTM4F0Ss_LVmWqNyiEKmega-2HuuGAcVL-o0vRTKoIJULvvNhQcBUZivpl1bAciPOpJsEtbl1USHKD29pY_kaTcAOSOTezjsTn4BCGXGi4dF6bjApfg9dg2KXjm3ZEZR4OWLSYNXmToKJok");'>
+        </div>
+        <div class="hidden lg:flex flex-col items-start">
+          <span class="text-xs font-bold text-text-main leading-none">Admin User</span>
+          <span class="text-[10px] font-medium text-text-secondary mt-1 leading-none">Logistics Mgr.</span>
+        </div>
+        <span class="material-symbols-outlined text-text-secondary text-sm hidden lg:block">expand_more</span>
+      </div>
+    </div>
+  </header>
+  <!-- Main Layout -->
+  <div class="flex flex-1 overflow-hidden relative">
+    <!-- Sidebar (Left Panel) -->
+    <aside
+      class="w-full md:w-[400px] bg-white border-r border-neutral-border flex flex-col z-10 shadow-lg relative h-full flex-shrink-0">
+      <!-- Scrollable Content -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar">
+        <!-- Route Header -->
+        <div class="p-6 border-b border-neutral-border bg-white sticky top-0 z-10">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span
+                class="px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">Active</span>
+              <span class="text-text-secondary text-xs font-medium">#LOG-2023-849</span>
+            </div>
+            <button class="text-text-secondary hover:text-primary transition-colors">
+              <span class="material-symbols-outlined">more_horiz</span>
+            </button>
+          </div>
+          <h1 class="text-2xl font-bold text-text-main mb-1">Seattle to Tacoma</h1>
+          <p class="text-sm text-text-secondary mb-5">Regular supply chain route • Priority High</p>
+          <!-- Driver Card -->
+          <div class="flex items-center gap-4 p-3 rounded-xl bg-background-light border border-neutral-border">
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-12 shadow-sm"
+              data-alt="Portrait of driver Michael H"
+              style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCUJ3ZjP-6IaEQ4NNxVWlS5AauOUOr9KnhhK-UJUWQxNf6N8dgPYwq8Ctbf5oTYEcAIDBD7F01mxL-yH_tNqvhVqOuQB0JV9RgzfSpbPArGAyfwSUnjfh7XsiJjoan__qWUpofAQxHt_ctXduqQa0nitwA6ln8pPwxr54inpvG5hKYWIm0b_EJOynM2DCsurCjIeALJrbKsYPDDfHnkMnJP1TBMXhSTNyhA4OfNBvDWAU91klmHG7wUlooQzfxHmyodoFo-f9HMJHW_");'>
+            </div>
+            <div class="flex-1">
+              <p class="text-text-main font-bold text-sm">Michael H.</p>
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-yellow-500 text-[14px] filled">star</span>
+                <span class="text-text-secondary text-xs font-medium">4.9 • Lead Driver</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button
+                class="size-8 rounded-lg bg-white border border-neutral-border flex items-center justify-center text-text-secondary hover:text-primary hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]">call</span>
+              </button>
+              <button
+                class="size-8 rounded-lg bg-white border border-neutral-border flex items-center justify-center text-text-secondary hover:text-primary hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]">chat</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 gap-px bg-neutral-border border-b border-neutral-border">
+          <div class="bg-white p-4 flex flex-col gap-1">
+            <span class="text-xs text-text-secondary uppercase tracking-wider font-semibold">ETA</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-xl font-bold text-text-main">4h 12m</span>
+              <span class="text-xs text-green-600 font-medium">-15m</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 flex flex-col gap-1">
+            <span class="text-xs text-text-secondary uppercase tracking-wider font-semibold">Distance</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-xl font-bold text-text-main">245</span>
+              <span class="text-sm font-medium text-text-secondary">mi</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 flex flex-col gap-1">
+            <span class="text-xs text-text-secondary uppercase tracking-wider font-semibold">Stops</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-xl font-bold text-text-main">2</span>
+              <span class="text-sm font-medium text-text-secondary">/ 4</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 flex flex-col gap-1">
+            <span class="text-xs text-text-secondary uppercase tracking-wider font-semibold">Fuel</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-xl font-bold text-text-main">78%</span>
+            </div>
+          </div>
+        </div>
+        <!-- Timeline -->
+        <div class="p-6">
+          <h3 class="text-sm font-bold text-text-main mb-4 uppercase tracking-wider">Route Timeline</h3>
+          <div class="relative pl-4 space-y-8">
+            <!-- Vertical Line -->
+            <div class="absolute left-[23px] top-2 bottom-2 w-[2px] bg-neutral-border"></div>
+            <!-- Stop 1: Completed -->
+            <div class="relative flex gap-4 group">
+              <div class="z-10 flex flex-col items-center">
+                <div
+                  class="size-5 rounded-full bg-primary flex items-center justify-center ring-4 ring-white shadow-sm">
+                  <span class="material-symbols-outlined text-white text-[12px] font-bold">check</span>
+                </div>
+              </div>
+              <div class="flex-1 pb-1">
+                <div class="flex justify-between items-start">
+                  <span class="text-sm font-bold text-text-main">Distribution Center A</span>
+                  <span
+                    class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-100">Completed</span>
+                </div>
+                <p class="text-xs text-text-secondary mt-0.5">Origin • 08:00 AM</p>
+              </div>
+            </div>
+            <!-- Stop 2: Completed -->
+            <div class="relative flex gap-4 group">
+              <div class="z-10 flex flex-col items-center">
+                <div
+                  class="size-5 rounded-full bg-primary flex items-center justify-center ring-4 ring-white shadow-sm">
+                  <span class="material-symbols-outlined text-white text-[12px] font-bold">check</span>
+                </div>
+              </div>
+              <div class="flex-1 pb-1">
+                <div class="flex justify-between items-start">
+                  <span class="text-sm font-bold text-text-main">Highway 101 Rest Stop</span>
+                  <span
+                    class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-100">Completed</span>
+                </div>
+                <p class="text-xs text-text-secondary mt-0.5">Rest Break • 10:30 AM</p>
+              </div>
+            </div>
+            <!-- Stop 3: Current (Active) -->
+            <div class="relative flex gap-4 group">
+              <div class="z-10 flex flex-col items-center">
+                <div
+                  class="size-5 rounded-full bg-primary flex items-center justify-center ring-4 ring-white shadow-md animate-pulse">
+                  <div class="size-2 bg-white rounded-full"></div>
+                </div>
+              </div>
+              <div
+                class="flex-1 p-3 -mt-2 -ml-2 rounded-lg bg-primary/5 border border-primary/10 shadow-sm transition-all">
+                <div class="flex justify-between items-start mb-1">
+                  <span class="text-sm font-bold text-primary">Corporate HQ, Seattle</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-primary text-white shadow-sm">In
+                    Transit</span>
+                </div>
+                <p class="text-xs text-text-secondary mb-2">Current Location • 12:45 PM (Est)</p>
+                <div
+                  class="flex items-center gap-2 text-xs text-text-secondary bg-white/50 p-2 rounded border border-neutral-border/50">
+                  <span class="material-symbols-outlined text-sm">schedule</span>
+                  <span>Stop duration: ~45m</span>
+                </div>
+              </div>
+            </div>
+            <!-- Stop 4: Pending -->
+            <div class="relative flex gap-4 group opacity-60">
+              <div class="z-10 flex flex-col items-center">
+                <div
+                  class="size-5 rounded-full bg-white border-2 border-neutral-300 flex items-center justify-center ring-4 ring-white">
+                </div>
+              </div>
+              <div class="flex-1 pb-1">
+                <div class="flex justify-between items-start">
+                  <span class="text-sm font-bold text-text-main">Warehouse B, Tacoma</span>
+                  <span
+                    class="text-xs font-medium px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 border border-neutral-200">Scheduled</span>
+                </div>
+                <p class="text-xs text-text-secondary mt-0.5">Destination • 03:15 PM (Est)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Footer Actions -->
+      <div class="p-4 border-t border-neutral-border bg-background-light">
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-neutral-border bg-white text-text-main font-bold text-sm hover:bg-neutral-50 transition-colors shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">edit</span>
+            Edit Route
+          </button>
+          <button
+            class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary-dark transition-colors shadow-md">
+            <span class="material-symbols-outlined text-[18px]">share_location</span>
+            Share Live
+          </button>
+        </div>
+      </div>
+    </aside>
+    <!-- Map Area (Right Panel) -->
+    <main class="flex-1 relative h-full bg-gray-100 overflow-hidden">
+      <!-- Simulated Map Background -->
+      <div class="absolute inset-0 z-0 bg-cover bg-center grayscale-[0.2]"
+        data-alt="Map of Seattle area showing roads and terrain" data-location="Seattle"
+        style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAjqhw8TAqrm_DfZxpUd47t0uXfAdG8V4GFtT4JYBKE3vaTOM-tsu100zUjCZOXB1RBS_2EYuQ1LEXP7ZKTcwAmuyd7NuBNy-poQwZXB5GW7XiFip2ma6Dcm34kwKjoljxuns0fTItS7d7bB_a4Vp8MQvBEUzckr-fvG9VPqRYXBfCA4JOTQDY4LLBnAmoMvJBGUo242TzSzP2yo7B-E8juvRnQaVQf5mD4BTiMmG5tCKaLXaElt8CO4w8KibFlxvFTaavxkT4QPXih"); background-color: #dbeafe;'>
+        <!-- This div simulates the map image since I cannot use real map API. 
+                     I am using a CSS trick to create a grid pattern to look like map tiles if image fails 
+                     and layering a semi-transparent overlay to match the "silver" map style requirement. -->
+        <div class="absolute inset-0 bg-[#cbd5e1] opacity-20 mix-blend-multiply pointer-events-none"></div>
+        <!-- SVG Route Overlay (Simulated) -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none"
+          style="filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));">
+          <!-- The Route Path -->
+          <path class="animate-[dash_2s_linear_infinite]" d="M 400 150 Q 550 250 600 400 T 800 550" fill="none"
+            stroke="#0f7b6a" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"></path>
+          <!-- Waypoints -->
+          <circle cx="400" cy="150" fill="white" r="6" stroke="#0f7b6a" stroke-width="3"></circle>
+          <circle cx="600" cy="400" fill="white" r="6" stroke="#0f7b6a" stroke-width="3"></circle>
+          <circle cx="800" cy="550" fill="white" r="6" stroke="#94a3b8" stroke-width="3"></circle>
+          <!-- Current Location Vehicle Marker -->
+          <g transform="translate(585, 385)">
+            <circle class="animate-ping" cx="15" cy="15" fill="#0f7b6a" fill-opacity="0.2" r="25"></circle>
+            <circle cx="15" cy="15" fill="#0f7b6a" r="12" stroke="white" stroke-width="2"></circle>
+            <path d="M15 9 L21 21 L15 18 L9 21 L15 9 Z" fill="white" transform="rotate(135, 15, 15)"></path>
+          </g>
+        </svg>
+      </div>
+      <!-- Floating Controls -->
+      <div class="absolute top-4 left-4 z-10 flex flex-col gap-2">
+        <!-- Search within map (mobile mainly, but good for context) -->
+        <div class="md:hidden bg-white p-2 rounded-lg shadow-md border border-neutral-border">
+          <span class="material-symbols-outlined text-text-secondary">search</span>
+        </div>
+      </div>
+      <div class="absolute top-4 right-4 z-10 flex flex-col gap-2">
+        <div
+          class="bg-white rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.08)] border border-neutral-border p-1 flex flex-col">
+          <button
+            class="size-9 flex items-center justify-center text-text-main hover:bg-neutral-50 rounded transition-colors"
+            title="Zoom In">
+            <span class="material-symbols-outlined">add</span>
+          </button>
+          <div class="h-px w-full bg-neutral-border my-0.5"></div>
+          <button
+            class="size-9 flex items-center justify-center text-text-main hover:bg-neutral-50 rounded transition-colors"
+            title="Zoom Out">
+            <span class="material-symbols-outlined">remove</span>
+          </button>
+        </div>
+        <button
+          class="size-11 bg-white rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.08)] border border-neutral-border flex items-center justify-center text-text-main hover:bg-neutral-50 hover:text-primary transition-colors"
+          title="Recenter Route">
+          <span class="material-symbols-outlined">my_location</span>
+        </button>
+        <button
+          class="size-11 bg-white rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.08)] border border-neutral-border flex items-center justify-center text-text-main hover:bg-neutral-50 hover:text-primary transition-colors mt-2"
+          title="Layers">
+          <span class="material-symbols-outlined">layers</span>
+        </button>
+      </div>
+      <!-- Floating Info Card (Map Overlay) -->
+      <div class="absolute bottom-8 right-8 z-10 hidden lg:block">
+        <div
+          class="bg-white/95 backdrop-blur-sm rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-neutral-border p-4 w-72 animate-fade-in-up">
+          <div class="flex items-start gap-3">
+            <div
+              class="size-10 rounded-full bg-yellow-50 flex items-center justify-center flex-shrink-0 text-yellow-600">
+              <span class="material-symbols-outlined filled">warning</span>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-text-main">Traffic Alert</h4>
+              <p class="text-xs text-text-secondary mt-1 leading-relaxed">Heavy congestion reported on I-5 South near
+                Exit 164. Estimated delay: +12 mins.</p>
+              <div class="mt-3 flex gap-2">
+                <button class="text-xs font-bold text-primary hover:text-primary-dark">Reroute</button>
+                <button class="text-xs font-medium text-text-secondary hover:text-text-main">Dismiss</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Mobile Map Controls Overlay (Bottom) -->
+      <div
+        class="md:hidden absolute bottom-0 left-0 right-0 bg-white border-t border-neutral-border p-4 rounded-t-2xl z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+        <div class="w-12 h-1 bg-neutral-200 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="font-bold text-lg text-text-main">Seattle HQ</h3>
+            <p class="text-xs text-text-secondary">Current Stop • In Transit</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-lg text-text-main">12:45 PM</p>
+            <p class="text-xs text-green-600 font-medium">On Time</p>
+          </div>
+        </div>
+        <div class="w-full bg-neutral-100 rounded-full h-1.5 mt-2 overflow-hidden">
+          <div class="bg-primary w-[65%] h-full rounded-full"></div>
+        </div>
+      </div>
+    </main>
+  </div>
 </body>
+
 </html>
